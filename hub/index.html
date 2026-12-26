@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Interactive Pages</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --ink: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --accent: #059669;
+      --accent-soft: #ecfdf5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 48px 20px 72px;
+    }
+    header {
+      margin-bottom: 32px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid #a7f3d0;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    h1 {
+      margin: 14px 0 8px;
+      font-size: clamp(26px, 4vw, 34px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+    .lead {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+      max-width: 58ch;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      color: inherit;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: #94a3b8;
+      box-shadow: 0 10px 24px -12px rgba(15, 23, 42, 0.14);
+    }
+    .meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+    .tag {
+      font-weight: 600;
+      color: #0f172a;
+      background: #f1f5f9;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .date {
+      color: var(--subtle);
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+    .card p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--subtle);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="eyebrow">Interactive Tools</span>
+      <h1>Pages</h1>
+      <p class="lead">A collection of standalone interactive calculators, planners, and web experiments hosted on GitHub Pages.</p>
+    </header>
+    <main class="grid" id="cards"></main>
+    <footer>Hosted on GitHub Pages. All calculators provide planning estimates only and are not financial, tax, legal, or accounting advice.</footer>
+  </div>
+  <script>
+    const fallbackPages = [{"slug":"gn-funding-planner","title":"Canadian Game Funding Planner","tag":"Finance & Grants","updated":"Dec 2026","summary":"Interactive 2026-27 Ontario and Canadian game funding model covering CMF, Ontario Creates IP Fund, OIDMTC 40% (80/25 cliff), Bill C-15 SR&ED ($6M CCPC limit), NRC IRAP, cash-flow bridge, and 7-year recoupment crossover."}];
+    function render(items) {
+      const container = document.getElementById("cards");
+      container.innerHTML = items.map(item => `
+        <a class="card" href="./${item.slug}/">
+          <div>
+            <div class="meta">
+              <span class="tag">${item.tag}</span>
+              <span class="date">${item.updated}</span>
+            </div>
+            <h2>${item.title}</h2>
+            <p>${item.summary}</p>
+          </div>
+          <span class="cta">Open tool &rarr;</span>
+        </a>
+      `).join("");
+    }
+    fetch("./pages.json")
+      .then(r => r.ok ? r.json() : fallbackPages)
+      .then(render)
+      .catch(() => render(fallbackPages));
+  </script>
+</body>
+</html>

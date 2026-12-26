@@ -1,0 +1,8 @@
+{
+  "name": "simon-pages",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build-all.mjs",
+    "test:funding": "node scripts/verify-funding.mjs"
+  }
+}
