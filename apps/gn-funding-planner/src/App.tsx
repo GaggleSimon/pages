@@ -23,6 +23,7 @@ import {
 import { CashBridgeChart, FundingStackChart, RecoupmentChart } from "./components/Charts";
 import { ControlsPanel } from "./components/ControlsPanel";
 import { RulesAndChecklist } from "./components/RulesAndChecklist";
+import { InfoTip, type InfoKey } from "./components/InfoTip";
 
 type TabId = "overview" | "bridge" | "recoupment" | "rules";
 
@@ -75,21 +76,30 @@ export default function App() {
 
   const cmfActive = params.stream !== "none" && params.request > 0;
 
-  const cliffs = [
+  const cliffs: {
+    title: string;
+    status: "pass" | "fail" | "na";
+    value: string;
+    rule: string;
+    info: InfoKey;
+  }[] = [
     {
       title: "OIDMTC 80/25 Labour Test",
+      info: "oidmtcCliff",
       status: params.stage !== "game" ? "na" : r.labourOK ? "pass" : "fail",
       value: `${pct(r.ratio)} ON / ${pct(r.wage)} T4`,
       rule: "Needs >=80% Ontario labour & >=25% Ontario T4 wages across 37-month window.",
     },
     {
       title: "CMF 75% Canadian Cost Test",
+      info: "canadianCost",
       status: !cmfActive ? "na" : r.canOK ? "pass" : "fail",
       value: pct(r.can),
       rule: "At least 75% of total production costs must be Canadian.",
     },
     {
       title: "CMF Marketing Allocation Band",
+      info: "marketingBand",
       status: !cmfActive ? "na" : r.marketOK ? "pass" : "fail",
       value: `${params.marketing}% (${shortMoney(r.M)})`,
       rule:
@@ -99,22 +109,30 @@ export default function App() {
     },
     {
       title: "CMF Third-Party Cash Match",
+      info: "partner",
       status: params.stream !== "tp" ? "na" : r.match ? "pass" : "fail",
       value: params.stream === "tp" ? `${params.partner}% (${shortMoney(r.P)})` : "Not required",
       rule: "Third-Party stream requires >=25% outside cash and budget >$750K.",
     },
-  ] as const;
+  ];
 
-  const ledgerRows = [
-    { label: "Total Project Budget", val: r.B, withoutVal: without.B, bold: true, muted: false },
-    { label: "CMF Financing", val: -r.C, withoutVal: -without.C, bold: false, muted: false },
-    { label: "Ontario Creates IP Fund", val: -r.A, withoutVal: -without.A, bold: false, muted: false },
-    { label: "NRC IRAP Contribution", val: -r.I, withoutVal: -without.I, bold: false, muted: false },
-    { label: "Confirmed Outside Partner Cash", val: -r.P, withoutVal: -without.P, bold: false, muted: r.P === 0 && without.P === 0 },
-    { label: "OIDMTC Refundable Credit (40%)", val: -r.oid, withoutVal: -without.oid, bold: false, muted: false },
-    { label: "Federal SR&ED (35% CCPC)", val: -r.fed, withoutVal: -without.fed, bold: false, muted: false },
-    { label: "Ontario OITC (8% CCPC)", val: -r.oitc, withoutVal: -without.oitc, bold: false, muted: false },
-    { label: "Studio Net Cost (After Refunds)", val: r.net, withoutVal: without.net, bold: true, muted: false },
+  const ledgerRows: {
+    label: string;
+    val: number;
+    withoutVal: number;
+    bold: boolean;
+    muted: boolean;
+    info?: InfoKey;
+  }[] = [
+    { label: "Total Project Budget", val: r.B, withoutVal: without.B, bold: true, muted: false, info: "budget" },
+    { label: "CMF Financing", val: -r.C, withoutVal: -without.C, bold: false, muted: false, info: "cmfStream" },
+    { label: "Ontario Creates IP Fund", val: -r.A, withoutVal: -without.A, bold: false, muted: false, info: "ipFund" },
+    { label: "NRC IRAP Contribution", val: -r.I, withoutVal: -without.I, bold: false, muted: false, info: "irap" },
+    { label: "Confirmed Outside Partner Cash", val: -r.P, withoutVal: -without.P, bold: false, muted: r.P === 0 && without.P === 0, info: "partner" },
+    { label: "OIDMTC Refundable Credit (40%)", val: -r.oid, withoutVal: -without.oid, bold: false, muted: false, info: "oidmtcCliff" },
+    { label: "Federal SR&ED (35% CCPC)", val: -r.fed, withoutVal: -without.fed, bold: false, muted: false, info: "sred" },
+    { label: "Ontario OITC (8% CCPC)", val: -r.oitc, withoutVal: -without.oitc, bold: false, muted: false, info: "ccpc" },
+    { label: "Studio Net Cost (After Refunds)", val: r.net, withoutVal: without.net, bold: true, muted: false, info: "netCost" },
   ];
 
   return (
@@ -176,6 +194,7 @@ export default function App() {
                 Optimistic
               </button>
             </div>
+            <InfoTip topic="grindTreatment" />
 
             <button
               type="button"
@@ -193,6 +212,10 @@ export default function App() {
       <main className="mx-auto max-w-7xl space-y-5 px-4 py-5 sm:px-6 lg:py-6">
         {/* Preset Scenario Switcher */}
         <section aria-label="Scenario presets">
+          <div className="mb-1.5 flex items-center gap-0.5 px-0.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <span>Scenario Presets</span>
+            <InfoTip topic="presets" />
+          </div>
           <div className="no-scrollbar flex gap-2.5 overflow-x-auto pb-1 lg:grid lg:grid-cols-5 lg:overflow-visible">
             {presets.map((preset, idx) => {
               const active = idx === presetIdx;
@@ -237,7 +260,10 @@ export default function App() {
         >
           <div className="col-span-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:col-span-1">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-slate-500">Studio Net Cost</span>
+              <span className="inline-flex items-center gap-0.5 text-xs font-medium text-slate-500">
+                Studio Net Cost
+                <InfoTip topic="netCost" />
+              </span>
               <span className="tabular-nums rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
                 {pct(subsidyPct, 1)} funded
               </span>
@@ -255,7 +281,10 @@ export default function App() {
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-            <span className="text-xs font-medium text-slate-500">Non-Dilutive Stack</span>
+            <span className="inline-flex items-center gap-0.5 text-xs font-medium text-slate-500">
+              Non-Dilutive Stack
+              <InfoTip topic="nonDilutive" />
+            </span>
             <div className="mt-2 tabular-nums text-xl font-bold tracking-tight text-emerald-700 sm:text-2xl">
               {money(nonDilutive)}
             </div>
@@ -265,7 +294,10 @@ export default function App() {
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-            <span className="text-xs font-medium text-slate-500">Peak Cash Bridge</span>
+            <span className="inline-flex items-center gap-0.5 text-xs font-medium text-slate-500">
+              Peak Cash Bridge
+              <InfoTip topic="peakBridge" />
+            </span>
             <div className="mt-2 tabular-nums text-xl font-bold tracking-tight text-amber-700 sm:text-2xl">
               {money(r.peak)}
             </div>
@@ -275,7 +307,10 @@ export default function App() {
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-            <span className="text-xs font-medium text-slate-500">7-Yr Gross Crossover</span>
+            <span className="inline-flex items-center gap-0.5 text-xs font-medium text-slate-500">
+              7-Yr Gross Crossover
+              <InfoTip topic="crossover" />
+            </span>
             <div className="mt-2 tabular-nums text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
               {cross !== null ? money(cross) : "N/A"}
             </div>
@@ -287,7 +322,10 @@ export default function App() {
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-            <span className="text-xs font-medium text-slate-500">CMF Tax-Refund Swing</span>
+            <span className="inline-flex items-center gap-0.5 text-xs font-medium text-slate-500">
+              CMF Tax-Refund Swing
+              <InfoTip topic="taxSwing" />
+            </span>
             <div className="mt-2 tabular-nums text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
               {money(delta)}
             </div>
@@ -371,8 +409,9 @@ export default function App() {
                 <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
                   <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <h2 className="text-sm font-semibold text-slate-900">
+                      <h2 className="inline-flex items-center gap-0.5 text-sm font-semibold text-slate-900">
                         Funding Stack Comparison
+                        <InfoTip topic="stack" />
                       </h2>
                       <p className="text-xs text-slate-500">
                         Selected plan vs identical budget and staffing without CMF
@@ -388,8 +427,9 @@ export default function App() {
                 {/* Live Eligibility Cliff Indicators */}
                 <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
                   <div className="mb-3.5 flex items-center justify-between gap-2">
-                    <h2 className="text-sm font-semibold text-slate-900">
+                    <h2 className="inline-flex items-center gap-0.5 text-sm font-semibold text-slate-900">
                       Live Eligibility Cliff Checks
+                      <InfoTip topic="cliffs" />
                     </h2>
                     <button
                       type="button"
@@ -423,6 +463,7 @@ export default function App() {
                               <AlertTriangle className="h-4 w-4 shrink-0 text-slate-400" />
                             )}
                             <span>{c.title}</span>
+                            <InfoTip topic={c.info} className="-my-1" />
                           </div>
                           <span
                             className={`tabular-nums shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${
@@ -446,8 +487,9 @@ export default function App() {
                 <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
                   <div className="mb-3 flex items-center gap-2">
                     <Scale className="h-4 w-4 text-slate-500" />
-                    <h2 className="text-sm font-semibold text-slate-900">
+                    <h2 className="inline-flex items-center gap-0.5 text-sm font-semibold text-slate-900">
                       CMF Assistance-Grind Sensitivity
+                      <InfoTip topic="grindTreatment" />
                     </h2>
                   </div>
                   <div className="grid gap-3 sm:grid-cols-3">
@@ -511,8 +553,9 @@ export default function App() {
                 {/* Funding Ledger Table */}
                 <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
                   <div className="border-b border-slate-100 px-5 py-3.5">
-                    <h2 className="text-sm font-semibold text-slate-900">
+                    <h2 className="inline-flex items-center gap-0.5 text-sm font-semibold text-slate-900">
                       Line-Item Funding Ledger (CAD)
+                      <InfoTip topic="ledger" />
                     </h2>
                   </div>
                   <div className="overflow-x-auto">
@@ -530,7 +573,12 @@ export default function App() {
                             key={row.label}
                             className={row.bold ? "bg-slate-50/60 font-semibold text-slate-900" : ""}
                           >
-                            <td className="px-5 py-2.5 text-slate-700">{row.label}</td>
+                            <td className="px-5 py-2.5 text-slate-700">
+                              <span className="inline-flex items-center gap-0.5">
+                                {row.label}
+                                {row.info && <InfoTip topic={row.info} className="-my-1" />}
+                              </span>
+                            </td>
                             <td
                               className={`tabular-nums px-5 py-2.5 text-right ${
                                 row.val < 0 && !row.bold ? "text-emerald-700" : "text-slate-900"
@@ -556,8 +604,9 @@ export default function App() {
                 <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
                   <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <h2 className="text-sm font-semibold text-slate-900">
+                      <h2 className="inline-flex items-center gap-0.5 text-sm font-semibold text-slate-900">
                         30-Month Cash-Flow Bridge Timeline
+                        <InfoTip topic="cashBridge" />
                       </h2>
                       <p className="text-xs text-slate-500">
                         12-month production spend vs milestone grants and tax-credit receipts
@@ -565,7 +614,10 @@ export default function App() {
                     </div>
                     <div className="w-full max-w-[220px] space-y-1">
                       <div className="flex justify-between text-[11px] font-medium text-slate-600">
-                        <span>OIDMTC Lag After M12</span>
+                        <span className="inline-flex items-center gap-0.5">
+                          OIDMTC Lag After M12
+                          <InfoTip topic="oidmtcLag" />
+                        </span>
                         <span className="tabular-nums font-semibold text-slate-900">
                           {params.lag} months
                         </span>
@@ -616,8 +668,9 @@ export default function App() {
               <div className="space-y-5">
                 <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
                   <div className="mb-4">
-                    <h2 className="text-sm font-semibold text-slate-900">
+                    <h2 className="inline-flex items-center gap-0.5 text-sm font-semibold text-slate-900">
                       7-Year Recoupment Crossover Analysis
+                      <InfoTip topic="recoupment" />
                     </h2>
                     <p className="text-xs text-slate-500">
                       Compare pre-tax studio profit with CMF vs self-funding the same budget
@@ -629,8 +682,9 @@ export default function App() {
                       <div className="mb-5 grid gap-4 rounded-xl border border-slate-200 bg-slate-50/80 p-4 sm:grid-cols-2">
                         <div className="space-y-1.5">
                           <div className="flex justify-between text-xs">
-                            <span className="font-medium text-slate-700">
+                            <span className="inline-flex items-center gap-0.5 font-medium text-slate-700">
                               7-Year Gross Revenue
+                              <InfoTip topic="sales" />
                             </span>
                             <span className="tabular-nums font-semibold text-slate-900">
                               {money(params.sales)}
@@ -648,8 +702,9 @@ export default function App() {
                         </div>
                         <div className="space-y-1.5">
                           <div className="flex justify-between text-xs">
-                            <span className="font-medium text-slate-700">
+                            <span className="inline-flex items-center gap-0.5 font-medium text-slate-700">
                               Platform / Store Fee
+                              <InfoTip topic="platformFee" />
                             </span>
                             <span className="tabular-nums font-semibold text-slate-900">
                               {params.fee}%

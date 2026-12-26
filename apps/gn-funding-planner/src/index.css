@@ -56,3 +56,17 @@ input[type="range"]::-moz-range-thumb {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+@keyframes infoSheetUp {
+  from { transform: translateY(16px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes infoPopIn {
+  from { transform: scale(0.97); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.info-sheet { animation: infoSheetUp 0.18s ease-out; }
+.info-pop { animation: infoPopIn 0.12s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .info-sheet, .info-pop { animation: none; }
+}

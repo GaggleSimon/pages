@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { SlidersHorizontal, AlertTriangle, ChevronDown } from "lucide-react";
 import { CmfStream, FundingParams, ProjectStage, money, shortMoney } from "../engine";
+import { InfoTip, type InfoKey } from "./InfoTip";
 
 interface ControlsProps {
   params: FundingParams;
@@ -17,16 +18,20 @@ interface SliderRowProps {
   step?: number;
   display: string;
   hint?: string;
+  info?: InfoKey;
   onChange: (val: number) => void;
 }
 
-function SliderRow({ id, label, value, min, max, step = 1, display, hint, onChange }: SliderRowProps) {
+function SliderRow({ id, label, value, min, max, step = 1, display, hint, info, onChange }: SliderRowProps) {
   return (
     <div className="space-y-1.5">
       <div className="flex items-baseline justify-between gap-2">
-        <label htmlFor={id} className="text-xs font-medium text-slate-700">
-          {label}
-        </label>
+        <span className="inline-flex items-center gap-0.5">
+          <label htmlFor={id} className="text-xs font-medium text-slate-700">
+            {label}
+          </label>
+          {info && <InfoTip topic={info} />}
+        </span>
         <output htmlFor={id} className="tabular-nums text-xs font-semibold text-slate-900">
           {display}
         </output>
@@ -90,9 +95,12 @@ export function ControlsPanel({ params, onChange, onStressTestCliff }: ControlsP
                   {g.id === "mix" && (
                     <>
                       <div className="space-y-1.5">
-                        <label htmlFor="stage" className="text-xs font-medium text-slate-700">
-                          Project Stage
-                        </label>
+                        <span className="inline-flex items-center gap-0.5">
+                          <label htmlFor="stage" className="text-xs font-medium text-slate-700">
+                            Project Stage
+                          </label>
+                          <InfoTip topic="stage" />
+                        </span>
                         <select
                           id="stage"
                           value={params.stage}
@@ -113,6 +121,7 @@ export function ControlsPanel({ params, onChange, onStressTestCliff }: ControlsP
                         max={10000000}
                         step={10000}
                         display={money(params.budget)}
+                        info="budget"
                         onChange={(v) => onChange("budget", v)}
                       />
                       <SliderRow
@@ -122,6 +131,7 @@ export function ControlsPanel({ params, onChange, onStressTestCliff }: ControlsP
                         min={0}
                         max={100}
                         display={`${params.labour}% (${shortMoney((params.budget * params.labour) / 100)})`}
+                        info="labourShare"
                         onChange={(v) => onChange("labour", v)}
                       />
                       <SliderRow
@@ -132,6 +142,7 @@ export function ControlsPanel({ params, onChange, onStressTestCliff }: ControlsP
                         max={100}
                         display={`${params.marketing}% (${shortMoney((params.budget * params.marketing) / 100)})`}
                         hint="CMF production requires 25% to 50% marketing; prototyping requires 10% to 25%."
+                        info="marketing"
                         onChange={(v) => onChange("marketing", v)}
                       />
 
@@ -159,6 +170,7 @@ export function ControlsPanel({ params, onChange, onStressTestCliff }: ControlsP
                         min={0}
                         max={100}
                         display={`${params.employee}%`}
+                        info="ontarioEmployees"
                         onChange={(v) => onChange("employee", v)}
                       />
                       <SliderRow
@@ -169,6 +181,7 @@ export function ControlsPanel({ params, onChange, onStressTestCliff }: ControlsP
                         max={100}
                         display={`${params.foreign}%`}
                         hint={`Ontario contractors: ${onContractorsPct}%. Crossing 20% non-Ontario labour triggers the OIDMTC 80/25 cliff.`}
+                        info="foreignContractors"
                         onChange={(v) => onChange("foreign", v)}
                       />
                       <SliderRow
@@ -179,6 +192,7 @@ export function ControlsPanel({ params, onChange, onStressTestCliff }: ControlsP
                         max={100}
                         display={`${params.domestic}%`}
                         hint="CMF requires at least 75% total Canadian production costs."
+                        info="canadianCost"
                         onChange={(v) => onChange("domestic", v)}
                       />
                       <SliderRow
@@ -190,6 +204,7 @@ export function ControlsPanel({ params, onChange, onStressTestCliff }: ControlsP
                         step={5000}
                         display={money(params.old)}
                         hint="Outside this budget, but counts in the OIDMTC 80/25 denominator."
+                        info="priorLabour"
                         onChange={(v) => onChange("old", v)}
                       />
                       <button
@@ -206,9 +221,12 @@ export function ControlsPanel({ params, onChange, onStressTestCliff }: ControlsP
                   {g.id === "funding" && (
                     <>
                       <div className="space-y-1.5">
-                        <label htmlFor="stream" className="text-xs font-medium text-slate-700">
-                          CMF Stream
-                        </label>
+                        <span className="inline-flex items-center gap-0.5">
+                          <label htmlFor="stream" className="text-xs font-medium text-slate-700">
+                            CMF Stream
+                          </label>
+                          <InfoTip topic="cmfStream" />
+                        </span>
                         <select
                           id="stream"
                           value={params.stream}
@@ -230,6 +248,7 @@ export function ControlsPanel({ params, onChange, onStressTestCliff }: ControlsP
                         min={0}
                         max={75}
                         display={`${params.request}%`}
+                        info="cmfAsk"
                         onChange={(v) => onChange("request", v)}
                       />
 
@@ -242,14 +261,18 @@ export function ControlsPanel({ params, onChange, onStressTestCliff }: ControlsP
                           max={100}
                           display={`${params.partner}%`}
                           hint="Third-Party stream requires at least 25% outside cash and >$750K budget."
+                          info="partner"
                           onChange={(v) => onChange("partner", v)}
                         />
                       )}
 
                       <div className="space-y-1.5">
-                        <label htmlFor="tier" className="text-xs font-medium text-slate-700">
-                          Ontario Creates IP Fund Tier
-                        </label>
+                        <span className="inline-flex items-center gap-0.5">
+                          <label htmlFor="tier" className="text-xs font-medium text-slate-700">
+                            Ontario Creates IP Fund Tier
+                          </label>
+                          <InfoTip topic="ipFund" />
+                        </span>
                         <select
                           id="tier"
                           value={params.tier}
@@ -276,6 +299,7 @@ export function ControlsPanel({ params, onChange, onStressTestCliff }: ControlsP
                         max={100}
                         display={`${params.research}%`}
                         hint="SR&ED wages count toward OIDMTC 80/25 tests, then exit the 40% OIDMTC base."
+                        info="sred"
                         onChange={(v) => onChange("research", v)}
                       />
                       <SliderRow
@@ -287,10 +311,11 @@ export function ControlsPanel({ params, onChange, onStressTestCliff }: ControlsP
                         step={1000}
                         display={money(params.irap)}
                         hint="Capped at 80% of selected SR&ED wages."
+                        info="irap"
                         onChange={(v) => onChange("irap", v)}
                       />
                       <div className="space-y-2.5 pt-1">
-                        <label className="flex cursor-pointer items-start gap-2.5 text-xs text-slate-700">
+                        <div className="flex items-start gap-1"><label className="flex flex-1 cursor-pointer items-start gap-2.5 text-xs text-slate-700">
                           <input
                             type="checkbox"
                             checked={params.proxy}
@@ -298,8 +323,8 @@ export function ControlsPanel({ params, onChange, onStressTestCliff }: ControlsP
                             className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-emerald-600"
                           />
                           <span>Apply 55% SR&amp;ED overhead proxy (assumes corporate room)</span>
-                        </label>
-                        <label className="flex cursor-pointer items-start gap-2.5 text-xs text-slate-700">
+                        </label><InfoTip topic="proxy" className="-ml-1.5" /></div>
+                        <div className="flex items-start gap-1"><label className="flex flex-1 cursor-pointer items-start gap-2.5 text-xs text-slate-700">
                           <input
                             type="checkbox"
                             checked={params.ccpc}
@@ -307,8 +332,8 @@ export function ControlsPanel({ params, onChange, onStressTestCliff }: ControlsP
                             className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-emerald-600"
                           />
                           <span>Full CCPC refundable limits (8% OITC up to $3M, 35% federal up to $6M)</span>
-                        </label>
-                        <label className="flex cursor-pointer items-start gap-2.5 text-xs text-slate-700">
+                        </label><InfoTip topic="ccpc" className="-ml-1.5" /></div>
+                        <div className="flex items-start gap-1"><label className="flex flex-1 cursor-pointer items-start gap-2.5 text-xs text-slate-700">
                           <input
                             type="checkbox"
                             checked={params.ordtc}
@@ -316,7 +341,7 @@ export function ControlsPanel({ params, onChange, onStressTestCliff }: ControlsP
                             className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-emerald-600"
                           />
                           <span>Claim non-refundable 3.5% ORDTC (reduces federal SR&amp;ED base)</span>
-                        </label>
+                        </label><InfoTip topic="ordtc" className="-ml-1.5" /></div>
                       </div>
                     </>
                   )}
